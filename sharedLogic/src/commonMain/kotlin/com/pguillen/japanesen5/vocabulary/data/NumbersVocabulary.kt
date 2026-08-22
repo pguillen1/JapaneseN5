@@ -1,0 +1,116 @@
+package com.pguillen.japanesen5.vocabulary.data
+
+import com.pguillen.japanesen5.vocabulary.model.Vocabulary
+import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
+
+val numbersVocabulary = listOf(
+	Vocabulary(
+		id = "zero",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("cero", "0"),
+		kana = "ゼロ",
+		alternativeKana = listOf("れい"),
+		kanji = "零",
+	),
+	Vocabulary(
+		id = "one",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("uno", "1"),
+		kana = "いち",
+		kanji = "一",
+	),
+	Vocabulary(
+		id = "two",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("dos", "2"),
+		kana = "に",
+		kanji = "二",
+	),
+	Vocabulary(
+		id = "three",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("tres", "3"),
+		kana = "さん",
+		kanji = "三",
+	),
+	Vocabulary(
+		id = "four",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("cuatro", "4"),
+		kana = "よん",
+		alternativeKana = listOf("し"),
+		kanji = "四",
+	),
+	Vocabulary(
+		id = "five",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("cinco", "5"),
+		kana = "ご",
+		kanji = "五",
+	),
+	Vocabulary(
+		id = "six",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("seis", "6"),
+		kana = "ろく",
+		kanji = "六",
+	),
+	Vocabulary(
+		id = "seven",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("siete", "7"),
+		kana = "なな",
+		alternativeKana = listOf("しち"),
+		kanji = "七",
+	),
+	Vocabulary(
+		id = "eight",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("ocho", "8"),
+		kana = "はち",
+		kanji = "八",
+	),
+	Vocabulary(
+		id = "nine",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("nueve", "9"),
+		kana = "きゅう",
+		alternativeKana = listOf("く"),
+		kanji = "九",
+	),
+	Vocabulary(
+		id = "ten",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("diez", "10"),
+		kana = "じゅう",
+		kanji = "十",
+	),
+	Vocabulary(
+		id = "hundred",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("cien", "100"),
+		kana = "ひゃく",
+		kanji = "百",
+	),
+	Vocabulary(
+		id = "thousand",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("mil", "1000"),
+		kana = "せん",
+		kanji = "千",
+	),
+	Vocabulary(
+		id = "ten_thousand",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("diez mil", "10000"),
+		kana = "まん",
+		kanji = "万",
+	),
+	Vocabulary(
+		id = "half",
+		category = VocabularyCategory.NUMBERS,
+		meanings = listOf("mitad", "medio"),
+		kana = "はん",
+		kanji = "半",
+	),
+)

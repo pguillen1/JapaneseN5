@@ -1,0 +1,121 @@
+package com.pguillen.japanesen5.vocabulary.data
+
+import com.pguillen.japanesen5.vocabulary.model.Vocabulary
+import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
+
+val schoolVocabulary = listOf(
+	Vocabulary(
+		id = "school",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("escuela", "colegio"),
+		kana = "がっこう",
+		kanji = "学校",
+	),
+	Vocabulary(
+		id = "university",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("universidad"),
+		kana = "だいがく",
+		kanji = "大学",
+	),
+	Vocabulary(
+		id = "student",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("estudiante"),
+		kana = "がくせい",
+		kanji = "学生",
+	),
+	Vocabulary(
+		id = "teacher",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("profesor", "maestro"),
+		kana = "せんせい",
+		kanji = "先生",
+	),
+	Vocabulary(
+		id = "classroom",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("aula", "clase"),
+		kana = "きょうしつ",
+		kanji = "教室",
+	),
+	Vocabulary(
+		id = "class",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("clase"),
+		kana = "クラス",
+		kanji = null,
+		context = "Se refiere al grupo o clase; 教室 se refiere al aula física.",
+	),
+	Vocabulary(
+		id = "study",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("estudio", "estudiar"),
+		kana = "べんきょう",
+		kanji = "勉強",
+	),
+	Vocabulary(
+		id = "practice",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("práctica", "practicar"),
+		kana = "れんしゅう",
+		kanji = "練習",
+	),
+	Vocabulary(
+		id = "homework",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("deberes", "tarea"),
+		kana = "しゅくだい",
+		kanji = "宿題",
+	),
+	Vocabulary(
+		id = "book",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("libro"),
+		kana = "ほん",
+		kanji = "本",
+	),
+	Vocabulary(
+		id = "dictionary",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("diccionario"),
+		kana = "じしょ",
+		kanji = "辞書",
+	),
+	Vocabulary(
+		id = "notebook",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("cuaderno"),
+		kana = "ノート",
+		kanji = null,
+	),
+	Vocabulary(
+		id = "pencil",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("lápiz"),
+		kana = "えんぴつ",
+		kanji = "鉛筆",
+	),
+	Vocabulary(
+		id = "pen",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("bolígrafo", "pluma"),
+		kana = "ペン",
+		kanji = null,
+	),
+	Vocabulary(
+		id = "paper",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("papel"),
+		kana = "かみ",
+		kanji = "紙",
+	),
+	Vocabulary(
+		id = "question_problem",
+		category = VocabularyCategory.SCHOOL,
+		meanings = listOf("problema", "pregunta"),
+		kana = "もんだい",
+		kanji = "問題",
+		context = "Puede ser un problema, ejercicio o pregunta de examen.",
+	),
+)
