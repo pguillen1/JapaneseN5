@@ -1,37 +1,424 @@
 package com.pguillen.japanesen5.ui.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pguillen.japanesen5.ui.components.VocabularyCategoryCard
+import com.pguillen.japanesen5.vocabulary.data.VocabularyData
+import com.pguillen.japanesen5.vocabulary.model.Vocabulary
 import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
 
 @Composable
 fun HomeScreen(
-	categories: List<VocabularyCategoryUi>,
-	onViewVocabulary: (VocabularyCategory) -> Unit,
 	onStudy: (VocabularyCategory) -> Unit,
 ) {
-	Box(
+	var selectedCategory by remember {
+		mutableStateOf<VocabularyCategory?>(null)
+	}
+
+	val categories = remember {
+		VocabularyCategory.entries.toList()
+	}
+
+	BoxWithConstraints(
 		modifier = Modifier.fillMaxSize(),
-		contentAlignment = Alignment.TopCenter,
+	) {
+		val isWideScreen = maxWidth >= 900.dp
+
+		if (isWideScreen) {
+			WideHomeContent(
+				categories = categories,
+				selectedCategory = selectedCategory,
+				onCategorySelected = {
+					selectedCategory = it
+				},
+				onCloseVocabulary = {
+					selectedCategory = null
+				},
+				onStudy = onStudy,
+			)
+		} else {
+			CompactHomeContent(
+				categories = categories,
+				selectedCategory = selectedCategory,
+				onCategorySelected = {
+					selectedCategory = it
+				},
+				onCloseVocabulary = {
+					selectedCategory = null
+				},
+				onStudy = onStudy,
+			)
+		}
+	}
+}
+
+@Composable
+private fun WideHomeContent(
+	categories: List<VocabularyCategory>,
+	selectedCategory: VocabularyCategory?,
+	onCategorySelected: (VocabularyCategory) -> Unit,
+	onCloseVocabulary: () -> Unit,
+	onStudy: (VocabularyCategory) -> Unit,
+) {
+	Column(
+		modifier = Modifier
+			.fillMaxSize()
+			.padding(32.dp),
+	) {
+		Text(
+			text = "Japanese Vocabulary",
+			style = MaterialTheme.typography.headlineLarge,
+		)
+
+		Spacer(Modifier.height(8.dp))
+
+		Text(
+			text = "Elige un tema",
+			style = MaterialTheme.typography.titleMedium,
+			color = MaterialTheme.colorScheme.onSurfaceVariant,
+		)
+
+		Spacer(Modifier.height(24.dp))
+
+		Row(
+			modifier = Modifier
+				.fillMaxSize()
+				.widthIn(max = 1400.dp),
+			horizontalArrangement = Arrangement.spacedBy(24.dp),
+		) {
+			CategoriesPanel(
+				categories = categories,
+				selectedCategory = selectedCategory,
+				onCategorySelected = onCategorySelected,
+				onStudy = onStudy,
+				modifier = Modifier.weight(0.4f),
+			)
+
+			Box(
+				modifier = Modifier.weight(0.6f),
+			) {
+				if (selectedCategory == null) {
+					EmptyVocabularyPanel()
+				} else {
+					VocabularyPanel(
+						category = selectedCategory,
+						onClose = onCloseVocabulary,
+						onStudy = {
+							onStudy(selectedCategory)
+						},
+						modifier = Modifier.fillMaxSize(),
+					)
+				}
+			}
+		}
+	}
+}
+
+@Composable
+fun CategoriesPanel(
+	categories: List<VocabularyCategory>,
+	selectedCategory: VocabularyCategory?,
+	onCategorySelected: (VocabularyCategory) -> Unit,
+	onStudy: (VocabularyCategory) -> Unit,
+	modifier: Modifier = Modifier,
+) {
+	LazyColumn(
+		modifier = modifier.fillMaxHeight(),
+		verticalArrangement = Arrangement.spacedBy(12.dp),
+	) {
+		items(
+			items = categories,
+			key = { it.name },
+		) { category ->
+			CategoryCard(
+				category = category,
+				isSelected = category == selectedCategory,
+				wordCount = VocabularyData.getByCategory(category).size,
+				onClick = {
+					onCategorySelected(category)
+				},
+				onStudy = {
+					onStudy(category)
+				},
+			)
+		}
+	}
+}
+
+@Composable
+fun CategoryCard(
+	category: VocabularyCategory,
+	isSelected: Boolean,
+	wordCount: Int,
+	onClick: () -> Unit,
+	onStudy: () -> Unit,
+) {
+	Card(
+		onClick = onClick,
+		modifier = Modifier.fillMaxWidth(),
+		colors = CardDefaults.cardColors(
+			containerColor = if (isSelected) {
+				MaterialTheme.colorScheme.secondaryContainer
+			} else {
+				MaterialTheme.colorScheme.surfaceContainer
+			},
+		),
 	) {
 		Column(
+			modifier = Modifier.padding(20.dp),
+		) {
+			Row(
+				modifier = Modifier.fillMaxWidth(),
+				horizontalArrangement = Arrangement.SpaceBetween,
+				verticalAlignment = Alignment.Top,
+			) {
+				Column {
+					Text(
+						text = category.title,
+						style = MaterialTheme.typography.titleLarge,
+					)
+
+					Text(
+						text = category.japaneseTitle,
+						style = MaterialTheme.typography.titleMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+					)
+
+					Spacer(Modifier.height(4.dp))
+
+					Text(
+						text = "$wordCount palabras",
+						style = MaterialTheme.typography.bodyMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+					)
+				}
+
+				Button(
+					onClick = onStudy,
+				) {
+					Text("Estudiar")
+				}
+			}
+		}
+	}
+}
+
+@Composable
+fun VocabularyPanel(
+	category: VocabularyCategory,
+	onClose: () -> Unit,
+	onStudy: () -> Unit,
+	modifier: Modifier = Modifier,
+) {
+	val vocabulary = remember(category) {
+		VocabularyData.getByCategory(category)
+	}
+
+	Card(
+		modifier = modifier,
+	) {
+		Column(
+			modifier = Modifier.fillMaxSize(),
+		) {
+			VocabularyPanelHeader(
+				category = category,
+				wordCount = vocabulary.size,
+				onClose = onClose,
+				onStudy = onStudy,
+			)
+
+			HorizontalDivider()
+
+			LazyColumn(
+				modifier = Modifier
+					.fillMaxWidth()
+					.weight(1f),
+			) {
+				items(
+					items = vocabulary,
+					key = { it.id },
+				) { word ->
+					VocabularyRow(
+						vocabulary = word,
+					)
+
+					HorizontalDivider()
+				}
+			}
+		}
+	}
+}
+
+@Composable
+private fun VocabularyPanelHeader(
+	category: VocabularyCategory,
+	wordCount: Int,
+	onClose: () -> Unit,
+	onStudy: () -> Unit,
+) {
+	Column(
+		modifier = Modifier
+			.fillMaxWidth()
+			.padding(20.dp),
+	) {
+		Row(
+			modifier = Modifier.fillMaxWidth(),
+			horizontalArrangement = Arrangement.SpaceBetween,
+			verticalAlignment = Alignment.Top,
+		) {
+			Column {
+				Text(
+					text = category.title,
+					style = MaterialTheme.typography.headlineSmall,
+				)
+
+				Text(
+					text = category.japaneseTitle,
+					style = MaterialTheme.typography.titleLarge,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+				)
+
+				Text(
+					text = "$wordCount palabras",
+					style = MaterialTheme.typography.bodyMedium,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+				)
+			}
+
+			IconButton(
+				onClick = onClose,
+			) {
+				Text(
+					text = "×",
+					style = MaterialTheme.typography.headlineSmall,
+				)
+			}
+		}
+
+		Spacer(Modifier.height(12.dp))
+
+		Button(
+			onClick = onStudy,
+			modifier = Modifier.align(Alignment.End),
+		) {
+			Text("Estudiar")
+		}
+	}
+}
+
+@Composable
+fun VocabularyRow(
+	vocabulary: Vocabulary,
+) {
+	Column(
+		modifier = Modifier
+			.fillMaxWidth()
+			.padding(
+				horizontal = 20.dp,
+				vertical = 14.dp,
+			),
+	) {
+		Text(
+			text = vocabulary.meanings.first(),
+			style = MaterialTheme.typography.titleMedium,
+		)
+
+		Spacer(Modifier.height(4.dp))
+
+		Row(
+			horizontalArrangement = Arrangement.spacedBy(16.dp),
+		) {
+			Text(
+				text = vocabulary.kana,
+				style = MaterialTheme.typography.bodyLarge,
+			)
+
+			vocabulary.kanji?.let { kanji ->
+				Text(
+					text = kanji,
+					style = MaterialTheme.typography.bodyLarge,
+					color = MaterialTheme.colorScheme.onSurfaceVariant,
+				)
+			}
+		}
+
+		vocabulary.context?.let { context ->
+			Spacer(Modifier.height(4.dp))
+
+			Text(
+				text = context,
+				style = MaterialTheme.typography.bodySmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+			)
+		}
+	}
+}
+
+@Composable
+private fun EmptyVocabularyPanel() {
+	Box(
+		modifier = Modifier.fillMaxSize(),
+		contentAlignment = Alignment.Center,
+	) {
+		Text(
+			text = "Selecciona un tema para ver su vocabulario",
+			style = MaterialTheme.typography.bodyLarge,
+			color = MaterialTheme.colorScheme.onSurfaceVariant,
+		)
+	}
+}
+
+@Composable
+private fun CompactHomeContent(
+	categories: List<VocabularyCategory>,
+	selectedCategory: VocabularyCategory?,
+	onCategorySelected: (VocabularyCategory) -> Unit,
+	onCloseVocabulary: () -> Unit,
+	onStudy: (VocabularyCategory) -> Unit,
+) {
+	if (selectedCategory != null) {
+		VocabularyPanel(
+			category = selectedCategory,
+			onClose = onCloseVocabulary,
+			onStudy = {
+				onStudy(selectedCategory)
+			},
 			modifier = Modifier
-				.fillMaxWidth()
-				.widthIn(max = 900.dp)
-				.padding(32.dp),
+				.fillMaxSize()
+				.padding(16.dp),
+		)
+	} else {
+		Column(
+			modifier = Modifier
+				.fillMaxSize()
+				.padding(16.dp),
 		) {
 			Text(
 				text = "Japanese Vocabulary",
@@ -47,21 +434,13 @@ fun HomeScreen(
 
 			Spacer(Modifier.height(24.dp))
 
-			categories.forEach { category ->
-				VocabularyCategoryCard(
-					title = category.title,
-					japaneseTitle = category.japaneseTitle,
-					wordCount = category.wordCount,
-					onViewVocabulary = {
-						onViewVocabulary(category.category)
-					},
-					onStudy = {
-						onStudy(category.category)
-					},
-				)
-
-				Spacer(Modifier.height(12.dp))
-			}
+			CategoriesPanel(
+				categories = categories,
+				selectedCategory = null,
+				onCategorySelected = onCategorySelected,
+				onStudy = onStudy,
+				modifier = Modifier.fillMaxSize(),
+			)
 		}
 	}
 }
