@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -11,16 +12,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,14 +35,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.pguillen.japanesen5.ui.components.VocabularyCategoryCard
+import androidx.compose.ui.window.Dialog
+import com.pguillen.japanesen5.session.model.JapaneseMode
+import com.pguillen.japanesen5.session.model.QuestionCount
+import com.pguillen.japanesen5.session.model.StudyDirection
 import com.pguillen.japanesen5.vocabulary.data.VocabularyData
 import com.pguillen.japanesen5.vocabulary.model.Vocabulary
 import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
 
 @Composable
 fun HomeScreen(
-	onStudy: (VocabularyCategory) -> Unit,
+	onStartStudy: (VocabularyCategory, QuestionCount, JapaneseMode, StudyDirection) -> Unit
 ) {
 	var selectedCategory by remember {
 		mutableStateOf<VocabularyCategory?>(null)
@@ -44,6 +53,10 @@ fun HomeScreen(
 
 	val categories = remember {
 		VocabularyCategory.entries.toList()
+	}
+
+	var studyCategory by remember {
+		mutableStateOf<VocabularyCategory?>(null)
 	}
 
 	BoxWithConstraints(
@@ -61,9 +74,10 @@ fun HomeScreen(
 				onCloseVocabulary = {
 					selectedCategory = null
 				},
-				onStudy = onStudy,
+				onStudy = { studyCategory = it },
 			)
-		} else {
+		}
+		else {
 			CompactHomeContent(
 				categories = categories,
 				selectedCategory = selectedCategory,
@@ -73,7 +87,19 @@ fun HomeScreen(
 				onCloseVocabulary = {
 					selectedCategory = null
 				},
-				onStudy = onStudy,
+				onStudy = { studyCategory = it },
+			)
+		}
+		studyCategory?.let { category ->
+			StudyConfigDialog(
+				category = category,
+				onDismiss = {
+					studyCategory = null
+				},
+				onStartStudy = { questionCount, japaneseMode, studyDirection ->
+					onStartStudy(category, questionCount, japaneseMode, studyDirection)
+					studyCategory = null
+				},
 			)
 		}
 	}
@@ -126,7 +152,8 @@ private fun WideHomeContent(
 			) {
 				if (selectedCategory == null) {
 					EmptyVocabularyPanel()
-				} else {
+				}
+				else {
 					VocabularyPanel(
 						category = selectedCategory,
 						onClose = onCloseVocabulary,
@@ -186,7 +213,8 @@ fun CategoryCard(
 		colors = CardDefaults.cardColors(
 			containerColor = if (isSelected) {
 				MaterialTheme.colorScheme.secondaryContainer
-			} else {
+			}
+			else {
 				MaterialTheme.colorScheme.surfaceContainer
 			},
 		),
@@ -414,7 +442,8 @@ private fun CompactHomeContent(
 				.fillMaxSize()
 				.padding(16.dp),
 		)
-	} else {
+	}
+	else {
 		Column(
 			modifier = Modifier
 				.fillMaxSize()
@@ -440,6 +469,246 @@ private fun CompactHomeContent(
 				onCategorySelected = onCategorySelected,
 				onStudy = onStudy,
 				modifier = Modifier.fillMaxSize(),
+			)
+		}
+	}
+}
+
+@Composable
+fun StudyConfigDialog(
+	category: VocabularyCategory,
+	onDismiss: () -> Unit,
+	onStartStudy: (QuestionCount, JapaneseMode, StudyDirection) -> Unit,
+) {
+	val vocabularyCount = remember(category) {
+		VocabularyData.getByCategory(category).size
+	}
+
+	var questionCount by remember(category) {
+		mutableStateOf(
+			if (vocabularyCount >= 10) {
+				QuestionCount.TEN
+			}
+			else {
+				QuestionCount.ALL
+			}
+		)
+	}
+
+	var japaneseMode by remember(category) {
+		mutableStateOf(JapaneseMode.KANJI)
+	}
+
+	var direction by remember(category) {
+		mutableStateOf(StudyDirection.MIXED)
+	}
+
+	Dialog(
+		onDismissRequest = onDismiss,
+	) {
+		Surface(
+			modifier = Modifier
+				.widthIn(max = 520.dp)
+				.fillMaxWidth(),
+			shape = RoundedCornerShape(20.dp),
+			tonalElevation = 6.dp,
+		) {
+			Column(
+				modifier = Modifier.padding(24.dp),
+				verticalArrangement = Arrangement.spacedBy(24.dp),
+			) {
+				Column {
+					Text(
+						text = "Estudiar ${category.title}",
+						style = MaterialTheme.typography.headlineSmall,
+					)
+
+					Text(
+						text = "${category.japaneseTitle} · $vocabularyCount palabras",
+						style = MaterialTheme.typography.bodyMedium,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+					)
+				}
+
+				QuestionCountConfig(
+					vocabularyCount = vocabularyCount,
+					selected = questionCount,
+					onSelected = {
+						questionCount = it
+					},
+				)
+
+				JapaneseModeConfig(
+					selected = japaneseMode,
+					onSelected = {
+						japaneseMode = it
+					},
+				)
+
+				StudyDirectionConfig(
+					selected = direction,
+					onSelected = {
+						direction = it
+					},
+				)
+
+				Row(
+					modifier = Modifier.fillMaxWidth(),
+					horizontalArrangement = Arrangement.End,
+				) {
+					TextButton(
+						onClick = onDismiss,
+					) {
+						Text("Cancelar")
+					}
+
+					Spacer(Modifier.width(8.dp))
+
+					Button(
+						onClick = {
+							onStartStudy(
+								questionCount, japaneseMode, direction
+							)
+						},
+					) {
+						Text("Empezar")
+					}
+				}
+			}
+		}
+	}
+}
+
+@Composable
+private fun QuestionCountConfig(
+	vocabularyCount: Int,
+	selected: QuestionCount,
+	onSelected: (QuestionCount) -> Unit,
+) {
+	Column(
+		verticalArrangement = Arrangement.spacedBy(8.dp),
+	) {
+		Text(
+			text = "Número de preguntas",
+			style = MaterialTheme.typography.titleMedium,
+		)
+
+		FlowRow(
+			horizontalArrangement = Arrangement.spacedBy(8.dp),
+			verticalArrangement = Arrangement.spacedBy(8.dp),
+		) {
+			QuestionCount.entries.forEach { option ->
+				val enabled =
+					option.value == null ||
+							option.value!! <= vocabularyCount
+
+				FilterChip(
+					selected = selected == option,
+					enabled = enabled,
+					onClick = {
+						onSelected(option)
+					},
+					label = {
+						Text(
+							when (option) {
+								QuestionCount.TEN -> "10"
+								QuestionCount.TWENTY -> "20"
+								QuestionCount.THIRTY -> "30"
+								QuestionCount.ALL -> "Todas ($vocabularyCount)"
+							}
+						)
+					},
+				)
+			}
+		}
+	}
+}
+
+@Composable
+private fun JapaneseModeConfig(
+	selected: JapaneseMode,
+	onSelected: (JapaneseMode) -> Unit,
+) {
+	Column(
+		verticalArrangement = Arrangement.spacedBy(8.dp),
+	) {
+		Text(
+			text = "Escritura japonesa",
+			style = MaterialTheme.typography.titleMedium,
+		)
+
+		FlowRow(
+			horizontalArrangement = Arrangement.spacedBy(8.dp),
+			verticalArrangement = Arrangement.spacedBy(8.dp),
+		) {
+			FilterChip(
+				selected = selected == JapaneseMode.KANA_ONLY,
+				onClick = {
+					onSelected(JapaneseMode.KANA_ONLY)
+				},
+				label = {
+					Text("Solo kana")
+				},
+			)
+
+			FilterChip(
+				selected = selected == JapaneseMode.KANJI,
+				onClick = {
+					onSelected(JapaneseMode.KANJI)
+				},
+				label = {
+					Text("Incluir kanji")
+				},
+			)
+		}
+	}
+}
+
+@Composable
+private fun StudyDirectionConfig(
+	selected: StudyDirection,
+	onSelected: (StudyDirection) -> Unit,
+) {
+	Column(
+		verticalArrangement = Arrangement.spacedBy(8.dp),
+	) {
+		Text(
+			text = "Dirección",
+			style = MaterialTheme.typography.titleMedium,
+		)
+
+		FlowRow(
+			horizontalArrangement = Arrangement.spacedBy(8.dp),
+			verticalArrangement = Arrangement.spacedBy(8.dp),
+		) {
+			FilterChip(
+				selected = selected == StudyDirection.SPANISH_TO_JAPANESE,
+				onClick = {
+					onSelected(StudyDirection.SPANISH_TO_JAPANESE)
+				},
+				label = {
+					Text("Español → Japonés")
+				},
+			)
+
+			FilterChip(
+				selected = selected == StudyDirection.JAPANESE_TO_SPANISH,
+				onClick = {
+					onSelected(StudyDirection.JAPANESE_TO_SPANISH)
+				},
+				label = {
+					Text("Japonés → Español")
+				},
+			)
+
+			FilterChip(
+				selected = selected == StudyDirection.MIXED,
+				onClick = {
+					onSelected(StudyDirection.MIXED)
+				},
+				label = {
+					Text("Mixto")
+				},
 			)
 		}
 	}
