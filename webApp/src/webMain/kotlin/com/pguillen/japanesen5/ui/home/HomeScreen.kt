@@ -1,5 +1,6 @@
 package com.pguillen.japanesen5.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.pguillen.japanesen5.audio.speakJapanese
 import com.pguillen.japanesen5.session.model.JapaneseMode
 import com.pguillen.japanesen5.session.model.QuestionCount
 import com.pguillen.japanesen5.session.model.StudyDirection
@@ -371,7 +373,8 @@ fun VocabularyRow(
 			.padding(
 				horizontal = 20.dp,
 				vertical = 14.dp,
-			),
+			)
+			.clickable { speakJapanese(vocabulary.kana) },
 	) {
 		Text(
 			text = vocabulary.meanings.first(),
