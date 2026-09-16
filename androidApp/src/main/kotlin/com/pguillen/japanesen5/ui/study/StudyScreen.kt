@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,26 +36,30 @@ fun StudyScreen(
     onCheckAnswer: () -> Unit,
     onBack: () -> Unit,
 ) {
-    uiState.result?.let {
-        FinishedContent(it, onBack)
-        return
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
     ) {
-        StudyHeader(uiState.category, uiState.currentQuestionNumber, uiState.totalQuestions, onBack)
-        Spacer(Modifier.height(48.dp))
-        QuestionContent(
-            question = uiState.currentQuestion,
-            japaneseMode = uiState.japaneseMode,
-            answer = uiState.answer,
-            isAnswerError = uiState.isAnswerError,
-            onAnswerChange = onAnswerChange,
-            onCheckAnswer = onCheckAnswer,
-        )
+        if (uiState.result != null) {
+            StudyFinishedContent(uiState.result, onBack)
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+            ) {
+                StudyHeader(uiState.category, uiState.currentQuestionNumber, uiState.totalQuestions, onBack)
+                Spacer(Modifier.height(64.dp))
+                StudyQuestionContent(
+                    question = uiState.currentQuestion,
+                    japaneseMode = uiState.japaneseMode,
+                    answer = uiState.answer,
+                    isAnswerError = uiState.isAnswerError,
+                    onAnswerChange = onAnswerChange,
+                    onCheckAnswer = onCheckAnswer,
+                )
+            }
+        }
     }
 }
 
@@ -65,6 +70,7 @@ private fun StudyHeader(category: VocabularyCategory, current: Int, total: Int, 
             TextButton(onClick = onBack) { Text("← Salir") }
             Text("$current / $total", style = MaterialTheme.typography.titleMedium)
         }
+        Spacer(Modifier.height(8.dp))
         Text(category.title, style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(12.dp))
         LinearProgressIndicator(
@@ -75,7 +81,7 @@ private fun StudyHeader(category: VocabularyCategory, current: Int, total: Int, 
 }
 
 @Composable
-private fun QuestionContent(
+private fun StudyQuestionContent(
     question: StudyQuestion,
     japaneseMode: JapaneseMode,
     answer: String,
@@ -85,9 +91,10 @@ private fun QuestionContent(
 ) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 700.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(question.prompt(japaneseMode), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
+            Text(question.getPrompt(japaneseMode), style = MaterialTheme.typography.headlineLarge, textAlign = TextAlign.Center)
             if (question.direction == QuestionDirection.SPANISH_TO_JAPANESE) {
                 question.vocabulary.context?.let {
+                    Spacer(Modifier.height(8.dp))
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 }
             }
@@ -110,7 +117,7 @@ private fun QuestionContent(
 }
 
 @Composable
-private fun FinishedContent(result: StudySessionResult, onBack: () -> Unit) {
+private fun StudyFinishedContent(result: StudySessionResult, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Sesión terminada", style = MaterialTheme.typography.headlineLarge)
@@ -122,7 +129,7 @@ private fun FinishedContent(result: StudySessionResult, onBack: () -> Unit) {
     }
 }
 
-private fun StudyQuestion.prompt(japaneseMode: JapaneseMode): String = when (direction) {
+private fun StudyQuestion.getPrompt(japaneseMode: JapaneseMode): String = when (direction) {
     QuestionDirection.SPANISH_TO_JAPANESE -> vocabulary.meanings.first()
     QuestionDirection.JAPANESE_TO_SPANISH -> when (japaneseMode) {
         JapaneseMode.KANA_ONLY -> vocabulary.kana

@@ -1,19 +1,41 @@
 package com.pguillen.japanesen5.ui.study
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
 import com.pguillen.japanesen5.session.CreateStudySession
 import com.pguillen.japanesen5.session.StudySessionRunner
 import com.pguillen.japanesen5.session.model.CheckAnswerResult
 import com.pguillen.japanesen5.session.model.StudySessionConfig
+import com.pguillen.japanesen5.session.model.JapaneseMode
+import com.pguillen.japanesen5.session.model.QuestionCount
+import com.pguillen.japanesen5.session.model.StudyDirection
+import com.pguillen.japanesen5.ui.navigation.AndroidRoutes
 import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class StudyViewModel(
-    private val category: VocabularyCategory,
-    private val config: StudySessionConfig,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+    private val category = VocabularyCategory.valueOf(
+        checkNotNull(savedStateHandle.get<String>(AndroidRoutes.CATEGORY)),
+    )
+    private val questionCount = QuestionCount.valueOf(
+        checkNotNull(savedStateHandle.get<String>(AndroidRoutes.QUESTION_COUNT)),
+    )
+    private val japaneseMode = JapaneseMode.valueOf(
+        checkNotNull(savedStateHandle.get<String>(AndroidRoutes.JAPANESE_MODE)),
+    )
+    private val direction = StudyDirection.valueOf(
+        checkNotNull(savedStateHandle.get<String>(AndroidRoutes.DIRECTION)),
+    )
+    private val config = StudySessionConfig(
+        questionCount = questionCount,
+        japaneseMode = japaneseMode,
+        direction = direction,
+    )
+
     private val runner = StudySessionRunner(
         session = CreateStudySession()(category = category, config = config),
     )
