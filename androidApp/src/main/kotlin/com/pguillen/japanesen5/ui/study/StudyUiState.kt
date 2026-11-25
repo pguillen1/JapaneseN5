@@ -13,5 +13,6 @@ data class StudyUiState(
     val totalQuestions: Int,
     val answer: String = "",
     val isAnswerError: Boolean = false,
+    val showAnswer: Boolean = false,
     val result: StudySessionResult? = null,
 )

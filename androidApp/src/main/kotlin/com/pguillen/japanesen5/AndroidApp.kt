@@ -51,6 +51,7 @@ fun AndroidApp() {
                     uiState = uiState,
                     onAnswerChange = viewModel::onAnswerChange,
                     onCheckAnswer = viewModel::checkAnswer,
+                    onRevealAnswer = viewModel::revealAnswer,
                     onBack = { navController.popBackStack() },
                 )
             }

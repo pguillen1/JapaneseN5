@@ -32,6 +32,7 @@ fun StudyScreen(
 	uiState: StudyUiState,
 	onAnswerChange: (String) -> Unit,
 	onCheckAnswer: () -> Unit,
+	onRevealAnswer: () -> Unit,
 	onBack: () -> Unit,
 ) {
 	if (uiState.result != null) {
@@ -67,8 +68,10 @@ fun StudyScreen(
 				japaneseMode = uiState.japaneseMode,
 				answer = uiState.answer,
 				isAnswerError = uiState.isAnswerError,
+				showAnswer = uiState.showAnswer,
 				onAnswerChange = onAnswerChange,
 				onCheckAnswer = onCheckAnswer,
+				onRevealAnswer = onRevealAnswer,
 			)
 		}
 	}
@@ -123,8 +126,10 @@ private fun StudyQuestionContent(
 	japaneseMode: JapaneseMode,
 	answer: String,
 	isAnswerError: Boolean,
+	showAnswer: Boolean,
 	onAnswerChange: (String) -> Unit,
 	onCheckAnswer: () -> Unit,
+	onRevealAnswer: () -> Unit,
 ) {
 	Column(
 		modifier = Modifier.fillMaxWidth(),
@@ -175,6 +180,12 @@ private fun StudyQuestionContent(
 			modifier = Modifier.fillMaxWidth(),
 		) {
 			Text("Comprobar")
+		}
+
+		if (showAnswer) {
+			TextButton(onClick = onRevealAnswer) {
+				Text("Ver respuesta")
+			}
 		}
 	}
 }
