@@ -11,8 +11,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.pguillen.japanesen5.ui.home.HomeScreen
 import com.pguillen.japanesen5.ui.navigation.AndroidRoutes
-import com.pguillen.japanesen5.ui.study.StudyScreen
-import com.pguillen.japanesen5.ui.study.StudyViewModel
+import com.pguillen.japanesen5.ui.vocabulary.home.VocabularyHomeScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyViewModel
 import com.pguillen.japanesen5.ui.theme.AppTheme
 
 @Composable
@@ -26,28 +27,31 @@ fun AndroidApp() {
         ) {
             composable(AndroidRoutes.HOME) {
                 HomeScreen(
-                    onStartStudy = { category, questionCount, japaneseMode, direction ->
+                ) {
+                    VocabularyHomeScreen(
+                        onStartVocabularyStudy = { category, questionCount, japaneseMode, direction ->
                         navController.navigate(
-                            AndroidRoutes.study(category, questionCount, japaneseMode, direction),
+                            AndroidRoutes.vocabularyStudy(category, questionCount, japaneseMode, direction),
                         )
-                    },
-                )
+                        },
+                    )
+                }
             }
             composable(
-                route = AndroidRoutes.STUDY,
+                route = AndroidRoutes.VOCABULARY_STUDY,
                 arguments = listOf(
-                    navArgument(AndroidRoutes.CATEGORY) { type = NavType.StringType },
-                    navArgument(AndroidRoutes.QUESTION_COUNT) { type = NavType.StringType },
-                    navArgument(AndroidRoutes.JAPANESE_MODE) { type = NavType.StringType },
-                    navArgument(AndroidRoutes.DIRECTION) { type = NavType.StringType },
+                    navArgument(AndroidRoutes.VOCABULARY_CATEGORY) { type = NavType.StringType },
+                    navArgument(AndroidRoutes.VOCABULARY_QUESTION_COUNT) { type = NavType.StringType },
+                    navArgument(AndroidRoutes.VOCABULARY_JAPANESE_MODE) { type = NavType.StringType },
+                    navArgument(AndroidRoutes.VOCABULARY_STUDY_DIRECTION) { type = NavType.StringType },
                 ),
             ) { backStackEntry ->
-                val viewModel = viewModel<StudyViewModel> {
-                    StudyViewModel(backStackEntry.savedStateHandle)
+                val viewModel = viewModel<VocabularyStudyViewModel> {
+                    VocabularyStudyViewModel(backStackEntry.savedStateHandle)
                 }
                 val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-                StudyScreen(
+                VocabularyStudyScreen(
                     uiState = uiState,
                     onAnswerChange = viewModel::onAnswerChange,
                     onCheckAnswer = viewModel::checkAnswer,
