@@ -11,8 +11,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.pguillen.japanesen5.ui.home.HomeScreen
 import com.pguillen.japanesen5.ui.navigation.WebRoutes
-import com.pguillen.japanesen5.ui.study.StudyScreen
-import com.pguillen.japanesen5.ui.study.StudyViewModel
+import com.pguillen.japanesen5.ui.vocabulary.home.VocabularyHomeScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyViewModel
 import com.pguillen.japanesen5.ui.theme.AppTheme
 
 @Composable
@@ -25,8 +26,9 @@ fun App() {
 			startDestination = WebRoutes.HOME,
 		) {
 			composable(WebRoutes.HOME) {
-				HomeScreen(
-					onStartStudy = {
+				HomeScreen {
+					VocabularyHomeScreen(
+						onStartVocabularyStudy = {
 							category,
 							questionCount,
 							japaneseMode,
@@ -34,44 +36,45 @@ fun App() {
 						->
 
 						navController.navigate(
-							WebRoutes.study(
+							WebRoutes.vocabularyStudy(
 								category = category,
 								questionCount = questionCount,
 								japaneseMode = japaneseMode,
 								direction = direction,
 							)
 						)
-					},
-				)
+						},
+					)
+				}
 			}
 
 			composable(
-				route = WebRoutes.STUDY,
+				route = WebRoutes.VOCABULARY_STUDY,
 				arguments = listOf(
-					navArgument(WebRoutes.CATEGORY) {
+					navArgument(WebRoutes.VOCABULARY_CATEGORY) {
 						type = NavType.StringType
 					},
-					navArgument(WebRoutes.QUESTION_COUNT) {
+					navArgument(WebRoutes.VOCABULARY_QUESTION_COUNT) {
 						type = NavType.StringType
 					},
-					navArgument(WebRoutes.JAPANESE_MODE) {
+					navArgument(WebRoutes.VOCABULARY_JAPANESE_MODE) {
 						type = NavType.StringType
 					},
-					navArgument(WebRoutes.DIRECTION) {
+					navArgument(WebRoutes.VOCABULARY_STUDY_DIRECTION) {
 						type = NavType.StringType
 					},
 				),
 			) { backStackEntry ->
 
 				val viewModel = viewModel {
-					StudyViewModel(
+					VocabularyStudyViewModel(
 						savedStateHandle = backStackEntry.savedStateHandle,
 					)
 				}
 
 				val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-				StudyScreen(
+				VocabularyStudyScreen(
 					uiState = uiState,
 					onAnswerChange = viewModel::onAnswerChange,
 					onCheckAnswer = viewModel::checkAnswer,
