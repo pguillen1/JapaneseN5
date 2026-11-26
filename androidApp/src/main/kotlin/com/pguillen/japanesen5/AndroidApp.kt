@@ -1,63 +1,80 @@
 package com.pguillen.japanesen5
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.pguillen.japanesen5.ui.home.HomeScreen
-import com.pguillen.japanesen5.ui.study.StudyScreen
-import com.pguillen.japanesen5.ui.study.StudyViewModel
+import com.pguillen.japanesen5.ui.kanji.home.KanjiHomeScreen
+import com.pguillen.japanesen5.ui.navigation.AndroidRoutes
 import com.pguillen.japanesen5.ui.theme.AppTheme
-import com.pguillen.japanesen5.session.model.JapaneseMode
-import com.pguillen.japanesen5.session.model.QuestionCount
-import com.pguillen.japanesen5.session.model.StudyDirection
-import com.pguillen.japanesen5.session.model.StudySessionConfig
-import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
+import com.pguillen.japanesen5.ui.vocabulary.home.VocabularyHomeScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyScreen
+import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyViewModel
 
 @Composable
 fun AndroidApp() {
-    var isStudying by rememberSaveable { mutableStateOf(false) }
-    var categoryName by rememberSaveable { mutableStateOf("") }
-    var questionCountName by rememberSaveable { mutableStateOf("") }
-    var japaneseModeName by rememberSaveable { mutableStateOf("") }
-    var directionName by rememberSaveable { mutableStateOf("") }
+	AppTheme {
+		val navController = rememberNavController()
 
-    AppTheme {
-        if (!isStudying) {
-            HomeScreen(
-                onStartStudy = { category, questionCount, japaneseMode, direction ->
-                    categoryName = category.name
-                    questionCountName = questionCount.name
-                    japaneseModeName = japaneseMode.name
-                    directionName = direction.name
-                    isStudying = true
-                },
-            )
-        } else {
-            val category = VocabularyCategory.valueOf(categoryName)
-            val config = StudySessionConfig(
-                questionCount = QuestionCount.valueOf(questionCountName),
-                japaneseMode = JapaneseMode.valueOf(japaneseModeName),
-                direction = StudyDirection.valueOf(directionName),
-            )
-            val studyViewModel: StudyViewModel = viewModel(
-                key = "study-${category.name}-${questionCountName}-${japaneseModeName}-${directionName}",
-            ) {
-                StudyViewModel(category, config)
-            }
-            val uiState by studyViewModel.uiState.collectAsStateWithLifecycle()
+		NavHost(
+			navController = navController,
+			startDestination = AndroidRoutes.HOME,
+		) {
+			composable(AndroidRoutes.HOME) {
+				HomeScreen(
+					vocabularyContent = { _ ->
+						VocabularyHomeScreen(
+							onStartVocabularyStudy = { category, questionCount, japaneseMode, direction ->
+								navController.navigate(
+									AndroidRoutes.vocabularyStudy(
+										category,
+										questionCount,
+										japaneseMode,
+										direction
+									),
+								)
+							},
+						)
+					},
+					kanjiContent = { modifier ->
+						KanjiHomeScreen(modifier = modifier)
+					},
+				)
+			}
+			composable(
+				route = AndroidRoutes.VOCABULARY_STUDY,
+				arguments = listOf(
+					navArgument(AndroidRoutes.VOCABULARY_CATEGORY) { type = NavType.StringType },
+					navArgument(AndroidRoutes.VOCABULARY_QUESTION_COUNT) {
+						type = NavType.StringType
+					},
+					navArgument(AndroidRoutes.VOCABULARY_JAPANESE_MODE) {
+						type = NavType.StringType
+					},
+					navArgument(AndroidRoutes.VOCABULARY_STUDY_DIRECTION) {
+						type = NavType.StringType
+					},
+				),
+			) { backStackEntry ->
+				val viewModel = viewModel<VocabularyStudyViewModel> {
+					VocabularyStudyViewModel(backStackEntry.savedStateHandle)
+				}
+				val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-            BackHandler { isStudying = false }
-            StudyScreen(
-                uiState = uiState,
-                onAnswerChange = studyViewModel::onAnswerChange,
-                onCheckAnswer = studyViewModel::checkAnswer,
-                onBack = { isStudying = false },
-            )
-        }
-    }
+				VocabularyStudyScreen(
+					uiState = uiState,
+					onAnswerChange = viewModel::onAnswerChange,
+					onCheckAnswer = viewModel::checkAnswer,
+					onRevealAnswer = viewModel::revealAnswer,
+					onBack = { navController.popBackStack() },
+				)
+			}
+		}
+	}
 }
