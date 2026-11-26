@@ -1,5 +1,7 @@
 package com.pguillen.japanesen5.ui.vocabulary.home
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +25,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,19 +34,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.pguillen.japanesen5.audio.JapaneseSpeech
-import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyJapaneseMode as JapaneseMode
-import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyQuestionCount as QuestionCount
-import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyDirection as StudyDirection
 import com.pguillen.japanesen5.vocabulary.data.VocabularyData
 import com.pguillen.japanesen5.vocabulary.model.Vocabulary
 import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
+import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyDirection as StudyDirection
+import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyJapaneseMode as JapaneseMode
+import com.pguillen.japanesen5.vocabulary.study.model.VocabularyStudyQuestionCount as QuestionCount
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun VocabularyHomeScreen(
 	onStartVocabularyStudy: (VocabularyCategory, QuestionCount, JapaneseMode, StudyDirection) -> Unit = { _, _, _, _ -> },
@@ -61,48 +62,49 @@ fun VocabularyHomeScreen(
 		onDispose { speech.shutdown() }
 	}
 
-	Scaffold { paddingValues ->
-		Surface(Modifier.fillMaxSize().padding(paddingValues), color = MaterialTheme.colorScheme.background) {
-			BoxWithConstraints(Modifier.fillMaxSize()) {
-				val isWideScreen = maxWidth >= 900.dp
-				if (isWideScreen) {
-					WideHomeContent(
-						categories,
-						selectedCategory,
-						{ selectedCategory = it },
-						{ selectedCategory = null },
-						{ studyCategory = it },
-						speech::speak)
-				}
-				else if (selectedCategory == null) {
-					CategoryList(
-						categories,
-						null,
-						{ selectedCategory = it },
-						{ studyCategory = it },
-						Modifier
-							.fillMaxSize()
-							.padding(horizontal = 16.dp, vertical = 24.dp),
-						true
-					)
-				}
-				else {
-					VocabularyDetail(
-						selectedCategory!!,
-						{ selectedCategory = null },
-						{ studyCategory = selectedCategory },
-						Modifier.fillMaxSize().padding(16.dp),
-						speech::speak
-					)
-				}
+	Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+		BoxWithConstraints(Modifier.fillMaxSize()) {
+			val isWideScreen = maxWidth >= 900.dp
+			if (isWideScreen) {
+				WideHomeContent(
+					categories,
+					selectedCategory,
+					{ selectedCategory = it },
+					{ selectedCategory = null },
+					{ studyCategory = it },
+					speech::speak
+				)
+			}
+			else if (selectedCategory == null) {
+				CategoryList(
+					categories,
+					null,
+					{ selectedCategory = it },
+					{ studyCategory = it },
+					Modifier
+						.fillMaxSize()
+						.padding(horizontal = 16.dp, vertical = 24.dp),
+					true
+				)
+			}
+			else {
+				VocabularyDetail(
+					selectedCategory!!,
+					{ selectedCategory = null },
+					{ studyCategory = selectedCategory },
+					Modifier
+						.fillMaxSize()
+						.padding(16.dp),
+					speech::speak
+				)
+			}
 
-				studyCategory?.let { category ->
-					VocabularyStudyConfigDialog(
-						category,
-						{ studyCategory = null }) { count, mode, direction ->
-						studyCategory = null
-						onStartVocabularyStudy(category, count, mode, direction)
-					}
+			studyCategory?.let { category ->
+				VocabularyStudyConfigDialog(
+					category,
+					{ studyCategory = null }) { count, mode, direction ->
+					studyCategory = null
+					onStartVocabularyStudy(category, count, mode, direction)
 				}
 			}
 		}
@@ -118,9 +120,11 @@ private fun WideHomeContent(
 	onStudy: (VocabularyCategory) -> Unit,
 	onSpeakJapanese: (String) -> Unit,
 ) {
-	Column(Modifier
-		.fillMaxSize()
-		.padding(32.dp)) {
+	Column(
+		Modifier
+			.fillMaxSize()
+			.padding(32.dp)
+	) {
 		Text("Japanese Vocabulary", style = MaterialTheme.typography.headlineLarge)
 		Spacer(Modifier.height(8.dp))
 		Text(
@@ -135,12 +139,14 @@ private fun WideHomeContent(
 				.widthIn(max = 1400.dp),
 			horizontalArrangement = Arrangement.spacedBy(24.dp)
 		) {
-					CategoryList(
-						categories = categories,
-						selectedCategory = selectedCategory,
-						onCategorySelected = onCategorySelected,
-						onStudy = onStudy,
-						modifier = Modifier.weight(0.4f).fillMaxHeight()
+			CategoryList(
+				categories = categories,
+				selectedCategory = selectedCategory,
+				onCategorySelected = onCategorySelected,
+				onStudy = onStudy,
+				modifier = Modifier
+					.weight(0.4f)
+					.fillMaxHeight()
 			)
 			Box(Modifier.weight(0.6f)) {
 				if (selectedCategory == null) {

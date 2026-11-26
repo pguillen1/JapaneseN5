@@ -47,7 +47,8 @@ import com.pguillen.japanesen5.vocabulary.model.VocabularyCategory
 
 @Composable
 fun VocabularyHomeScreen(
-	onStartVocabularyStudy: (VocabularyCategory, QuestionCount, JapaneseMode, StudyDirection) -> Unit
+	onStartVocabularyStudy: (VocabularyCategory, QuestionCount, JapaneseMode, StudyDirection) -> Unit,
+	modifier: Modifier = Modifier,
 ) {
 	var selectedCategory by remember {
 		mutableStateOf<VocabularyCategory?>(null)
@@ -62,7 +63,7 @@ fun VocabularyHomeScreen(
 	}
 
 	BoxWithConstraints(
-		modifier = Modifier.fillMaxSize(),
+		modifier = modifier.fillMaxSize(),
 	) {
 		val isWideScreen = maxWidth >= 900.dp
 
