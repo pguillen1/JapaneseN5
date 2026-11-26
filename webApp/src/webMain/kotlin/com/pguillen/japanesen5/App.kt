@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.pguillen.japanesen5.ui.home.HomeScreen
 import com.pguillen.japanesen5.ui.navigation.WebRoutes
+import com.pguillen.japanesen5.ui.kanji.home.KanjiHomeScreen
 import com.pguillen.japanesen5.ui.vocabulary.home.VocabularyHomeScreen
 import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyScreen
 import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyViewModel
@@ -26,8 +27,9 @@ fun App() {
 			startDestination = WebRoutes.HOME,
 		) {
 			composable(WebRoutes.HOME) {
-				HomeScreen {
-					VocabularyHomeScreen(
+				HomeScreen(
+					vocabularyContent = { modifier ->
+						VocabularyHomeScreen(
 						onStartVocabularyStudy = {
 							category,
 							questionCount,
@@ -44,8 +46,13 @@ fun App() {
 							)
 						)
 						},
+						modifier = modifier,
 					)
-				}
+					},
+					kanjiContent = { modifier ->
+						KanjiHomeScreen(modifier = modifier)
+					},
+				)
 			}
 
 			composable(
