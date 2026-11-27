@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import com.pguillen.japanesen5.kanji.data.KanjiData
 import com.pguillen.japanesen5.kanji.model.Kanji
 import com.pguillen.japanesen5.kanji.model.KanjiCategory
+import com.pguillen.japanesen5.kanji.stroke.KanjiStrokeRepository
+import com.pguillen.japanesen5.ui.components.KanjiStrokeDiagram
 
 @Composable
 fun KanjiHomeScreen(
@@ -221,12 +223,18 @@ private fun KanjiPanel(
 
 @Composable
 private fun KanjiRow(kanji: Kanji) {
-	Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+	val strokeData = remember(kanji.character) { KanjiStrokeRepository.get(kanji.character) }
+	Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
 		Text(kanji.character, style = MaterialTheme.typography.displaySmall)
 		Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
 			Text(kanji.meanings.joinToString(), style = MaterialTheme.typography.titleMedium)
 			Text("On: ${kanji.onyomi.joinToString("・")}", style = MaterialTheme.typography.bodyMedium)
 			Text("Kun: ${kanji.kunyomi.joinToString("・")}", style = MaterialTheme.typography.bodyMedium)
+			Text(
+				"Trazos: ${strokeData?.strokeCount ?: "—"}",
+				style = MaterialTheme.typography.bodySmall,
+				color = MaterialTheme.colorScheme.onSurfaceVariant,
+			)
 			kanji.examples.forEach { example ->
 				Text(
 					"${example.word}（${example.kana}）— ${example.meaning}",
@@ -235,6 +243,7 @@ private fun KanjiRow(kanji: Kanji) {
 				)
 			}
 		}
+		KanjiStrokeDiagram(strokeData)
 	}
 }
 

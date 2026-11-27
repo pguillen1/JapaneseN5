@@ -1,0 +1,10 @@
+This application includes KanjiVG stroke order diagrams and derived stroke
+geometry data for the kanji browsing section.
+
+KanjiVG is copyright Ulrich Apel and is licensed under the Creative Commons
+Attribution-Share Alike 3.0 license:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The original source SVGs, full license text, pinned release, and generation
+process are preserved under tools/kanjivg. The generated diagrams and stroke
+geometry are adaptations distributed under the same license terms.
