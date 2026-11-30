@@ -2,14 +2,13 @@
 """Generate local KanjiVG diagrams and sampled stroke geometry.
 
 The input SVGs must be the standard, non-variant files from the pinned
-KanjiVG release. The script deliberately takes an explicit character list so
-that adding a character is a reviewable dataset change.
+KanjiVG release. The script processes every SVG placed in the source directory.
 
 Development dependencies:
     python3 -m pip install svgpathtools
 
 Example:
-    python3 tools/kanjivg/generate.py --characters 一二三日月年山川木火
+    python3 tools/kanjivg/generate.py
 """
 
 from __future__ import annotations
@@ -137,7 +136,6 @@ def generate_diagram(source: Path, output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--characters", required=True, help="Characters to process, in dataset order")
     parser.add_argument("--source-dir", type=Path, default=Path("tools/kanjivg/source"))
     parser.add_argument(
         "--drawable-dir",
@@ -153,7 +151,10 @@ def main() -> None:
         ),
     )
     args = parser.parse_args()
-    characters = list(dict.fromkeys(args.characters))
+    characters = [
+        chr(int(svg.stem, 16))
+        for svg in sorted(args.source_dir.glob("*.svg"))
+    ]
     args.drawable_dir.mkdir(parents=True, exist_ok=True)
     geometry: dict[str, list[list[tuple[float, float]]]] = {}
     for character in characters:
