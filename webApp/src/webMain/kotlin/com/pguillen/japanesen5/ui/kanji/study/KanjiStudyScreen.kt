@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.pguillen.japanesen5.kanji.stroke.DrawingStroke
+import com.pguillen.japanesen5.ui.components.KanjiStrokeDiagram
 
 @Composable
 fun KanjiStudyScreen(
@@ -30,6 +31,8 @@ fun KanjiStudyScreen(
 	onUndo: () -> Unit,
 	onClear: () -> Unit,
 	onToggleHint: () -> Unit,
+	onCheck: () -> Unit,
+	onNextSolutionMode: () -> Unit,
 	onSkip: () -> Unit,
 	onStrokeCompleted: (DrawingStroke) -> Unit,
 	onExit: () -> Unit,
@@ -81,17 +84,34 @@ fun KanjiStudyScreen(
 					.weight(1f),
 				contentAlignment = Alignment.Center,
 			) {
-				KanjiCanvas(
-					completedStrokes = uiState.completedStrokes,
-					referenceStrokes = if (uiState.isHintVisible) uiState.referenceStrokes.orEmpty() else emptyList(),
-					exerciseKey = kanji.character,
-					onStrokeCompleted = onStrokeCompleted,
-					modifier = Modifier
-						.fillMaxHeight()
-						.aspectRatio(1f, matchHeightConstraintsFirst = true),
-				)
+				if (uiState.solutionMode == KanjiSolutionMode.STROKE_ORDER && uiState.isCorrect) {
+					KanjiStrokeDiagram(uiState.referenceData, Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))
+				} else {
+					KanjiCanvas(
+						completedStrokes = uiState.completedStrokes,
+						referenceStrokes = if (uiState.isHintVisible || (uiState.isCorrect && uiState.solutionMode == KanjiSolutionMode.OVERLAY)) uiState.referenceStrokes.orEmpty() else emptyList(),
+						exerciseKey = kanji.character,
+						drawingEnabled = !uiState.isCorrect,
+						onStrokeCompleted = onStrokeCompleted,
+						modifier = Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true),
+					)
+				}
 			}
 			Spacer(Modifier.height(4.dp))
+			Box(
+				modifier = Modifier.fillMaxWidth().height(24.dp),
+				contentAlignment = Alignment.Center,
+			) {
+				uiState.feedback?.let { feedback ->
+					Text(
+						text = feedback,
+						color = if (uiState.isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+						style = MaterialTheme.typography.bodyMedium,
+						modifier = Modifier.fillMaxWidth(),
+						textAlign = TextAlign.Center,
+					)
+				}
+			}
 
 			Row(
 				modifier = Modifier.fillMaxWidth(),
@@ -99,17 +119,17 @@ fun KanjiStudyScreen(
 			) {
 				TextButton(
 					onClick = onUndo,
-					enabled = uiState.completedStrokes.isNotEmpty(),
+					enabled = uiState.completedStrokes.isNotEmpty() && !uiState.isCorrect,
 					modifier = Modifier.weight(1f),
 				) { Text("Deshacer") }
 				TextButton(
 					onClick = onClear,
-					enabled = uiState.completedStrokes.isNotEmpty(),
+					enabled = uiState.completedStrokes.isNotEmpty() && !uiState.isCorrect,
 					modifier = Modifier.weight(1f),
 				) { Text("Borrar") }
 				TextButton(
 					onClick = onToggleHint,
-					enabled = uiState.referenceStrokes != null,
+					enabled = uiState.referenceStrokes != null && !uiState.isCorrect,
 					modifier = Modifier.weight(1f),
 				) {
 					Text(
@@ -123,14 +143,25 @@ fun KanjiStudyScreen(
 			}
 			Spacer(Modifier.height(4.dp))
 			Button(
-				onClick = {},
-				enabled = false,
+				onClick = if (uiState.isCorrect) onSkip else onCheck,
+				enabled = uiState.isCorrect || (uiState.completedStrokes.isNotEmpty() && uiState.referenceData != null),
 				modifier = Modifier.fillMaxWidth(),
-			) { Text("Comprobar") }
-			TextButton(
+			) { Text(if (uiState.isCorrect) "Siguiente" else "Comprobar") }
+			if (uiState.isCorrect) {
+				TextButton(onClick = onNextSolutionMode, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+					Text(
+						when (uiState.solutionMode) {
+							KanjiSolutionMode.OVERLAY -> "Ver orden de trazos"
+							KanjiSolutionMode.STROKE_ORDER -> "Ver superposición"
+						},
+					)
+				}
+			} else {
+				TextButton(
 				onClick = onSkip,
 				modifier = Modifier.align(Alignment.CenterHorizontally),
-			) { Text("Saltar kanji") }
+				) { Text("Saltar kanji") }
+			}
 		}
 	}
 }
