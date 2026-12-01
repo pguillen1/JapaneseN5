@@ -12,6 +12,8 @@ import androidx.navigation.navArgument
 import com.pguillen.japanesen5.ui.home.HomeScreen
 import com.pguillen.japanesen5.ui.navigation.WebRoutes
 import com.pguillen.japanesen5.ui.kanji.home.KanjiHomeScreen
+import com.pguillen.japanesen5.ui.kanji.study.KanjiStudyScreen
+import com.pguillen.japanesen5.ui.kanji.study.KanjiStudyViewModel
 import com.pguillen.japanesen5.ui.vocabulary.home.VocabularyHomeScreen
 import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyScreen
 import com.pguillen.japanesen5.ui.vocabulary.study.VocabularyStudyViewModel
@@ -50,7 +52,12 @@ fun App() {
 					)
 					},
 					kanjiContent = { modifier ->
-						KanjiHomeScreen(modifier = modifier)
+						KanjiHomeScreen(
+							modifier = modifier,
+							onStartKanjiStudy = { category ->
+								navController.navigate(WebRoutes.kanjiStudy(category))
+							},
+						)
 					},
 				)
 			}
@@ -89,6 +96,28 @@ fun App() {
 					onBack = {
 						navController.popBackStack()
 					},
+				)
+			}
+
+			composable(
+				route = WebRoutes.KANJI_STUDY,
+				arguments = listOf(
+					navArgument(WebRoutes.KANJI_CATEGORY) { type = NavType.StringType },
+				),
+			) { backStackEntry ->
+				val viewModel = viewModel {
+					KanjiStudyViewModel(backStackEntry.savedStateHandle)
+				}
+				val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+				KanjiStudyScreen(
+					uiState = uiState,
+					onUndo = viewModel::undoStroke,
+					onClear = viewModel::clearDrawing,
+					onToggleHint = viewModel::toggleHint,
+					onSkip = viewModel::skipKanji,
+					onStrokeCompleted = viewModel::completeStroke,
+					onExit = { navController.popBackStack() },
 				)
 			}
 		}

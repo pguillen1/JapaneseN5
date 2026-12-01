@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -26,7 +26,9 @@ fun HomeScreen(
 	vocabularyContent: @Composable (Modifier) -> Unit,
 	kanjiContent: @Composable (Modifier) -> Unit,
 ) {
-	var selectedSection by remember { mutableStateOf(HomeSection.VOCABULARY) }
+	var selectedSectionName by rememberSaveable { mutableStateOf(HomeSection.VOCABULARY.name) }
+	val selectedSection = HomeSection.entries.firstOrNull { it.name == selectedSectionName }
+		?: HomeSection.VOCABULARY
 
 	Column(Modifier.fillMaxSize()) {
 		SingleChoiceSegmentedButtonRow(
@@ -37,7 +39,7 @@ fun HomeScreen(
 			HomeSection.entries.forEachIndexed { index, section ->
 				SegmentedButton(
 					selected = selectedSection == section,
-					onClick = { selectedSection = section },
+					onClick = { selectedSectionName = section.name },
 					shape = SegmentedButtonDefaults.itemShape(index, HomeSection.entries.size),
 					label = { Text(if (section == HomeSection.VOCABULARY) "Vocabulario" else "Kanji") },
 				)

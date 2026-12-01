@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -44,23 +45,24 @@ fun KanjiHomeScreen(
 	val categories = remember {
 		KanjiCategory.entries.filter { KanjiData.getByCategory(it).isNotEmpty() }
 	}
-	var selectedCategory by remember { mutableStateOf<KanjiCategory?>(null) }
+	var selectedCategoryName by rememberSaveable { mutableStateOf<String?>(null) }
+	val selectedCategory = KanjiCategory.entries.firstOrNull { it.name == selectedCategoryName }
 
 	BoxWithConstraints(modifier = modifier.fillMaxSize()) {
 		if (maxWidth >= 900.dp) {
 			WideKanjiContent(
 				categories = categories,
 				selectedCategory = selectedCategory,
-				onCategorySelected = { selectedCategory = it },
-				onCloseCategory = { selectedCategory = null },
+				onCategorySelected = { selectedCategoryName = it.name },
+				onCloseCategory = { selectedCategoryName = null },
 				onStartKanjiStudy = onStartKanjiStudy,
 			)
 		} else {
 			CompactKanjiContent(
 				categories = categories,
 				selectedCategory = selectedCategory,
-				onCategorySelected = { selectedCategory = it },
-				onCloseCategory = { selectedCategory = null },
+				onCategorySelected = { selectedCategoryName = it.name },
+				onCloseCategory = { selectedCategoryName = null },
 				onStartKanjiStudy = onStartKanjiStudy,
 			)
 		}
@@ -182,7 +184,7 @@ private fun KanjiCategoryCard(
 				Spacer(Modifier.height(4.dp))
 				Text("$kanjiCount kanji", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 			}
-			Button(onClick = onStudy, enabled = false) { Text("Estudiar") }
+			Button(onClick = onStudy) { Text("Estudiar") }
 		}
 	}
 }
@@ -209,7 +211,7 @@ private fun KanjiPanel(
 				}
 				IconButton(onClick = onClose) { Text("×", style = MaterialTheme.typography.headlineSmall) }
 			}
-			Button(onClick = { onStartKanjiStudy(category) }, enabled = false, modifier = Modifier.align(Alignment.End).padding(end = 20.dp, bottom = 12.dp)) { Text("Estudiar") }
+			Button(onClick = { onStartKanjiStudy(category) }, modifier = Modifier.align(Alignment.End).padding(end = 20.dp, bottom = 12.dp)) { Text("Estudiar") }
 			HorizontalDivider()
 			LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
 				items(kanji, key = { it.character }) { item ->
