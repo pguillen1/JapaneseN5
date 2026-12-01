@@ -32,6 +32,7 @@ fun KanjiCanvas(
 	completedStrokes: List<DrawingStroke>,
 	referenceStrokes: List<DrawingStroke>,
 	exerciseKey: String?,
+	drawingEnabled: Boolean = true,
 	onStrokeCompleted: (DrawingStroke) -> Unit,
 	modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(1f),
 ) {
@@ -41,7 +42,8 @@ fun KanjiCanvas(
 	val referenceColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
 
 	Canvas(
-		modifier = modifier.pointerInput(exerciseKey) {
+		modifier = modifier.pointerInput(exerciseKey, drawingEnabled) {
+			if (!drawingEnabled) return@pointerInput
 				awaitEachGesture {
 					val down = awaitFirstDown(requireUnconsumed = false)
 					val pointerId = down.id

@@ -115,6 +115,8 @@ fun App() {
 					onUndo = viewModel::undoStroke,
 					onClear = viewModel::clearDrawing,
 					onToggleHint = viewModel::toggleHint,
+					onCheck = viewModel::checkAnswer,
+					onNextSolutionMode = viewModel::nextSolutionMode,
 					onSkip = viewModel::skipKanji,
 					onStrokeCompleted = viewModel::completeStroke,
 					onExit = { navController.popBackStack() },
