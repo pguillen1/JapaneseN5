@@ -178,7 +178,11 @@ private fun KanjiCategoryCard(
 			horizontalArrangement = Arrangement.SpaceBetween,
 			verticalAlignment = Alignment.Top,
 		) {
-			Column {
+			Column(
+				modifier = Modifier
+					.weight(1f)
+					.padding(end = 12.dp),
+			) {
 				Text(category.title, style = MaterialTheme.typography.titleLarge)
 				Text(category.japaneseTitle, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 				Spacer(Modifier.height(4.dp))
@@ -204,7 +208,11 @@ private fun KanjiPanel(
 				horizontalArrangement = Arrangement.SpaceBetween,
 				verticalAlignment = Alignment.Top,
 			) {
-				Column {
+				Column(
+					modifier = Modifier
+						.weight(1f)
+						.padding(end = 12.dp),
+				) {
 					Text(category.title, style = MaterialTheme.typography.headlineSmall)
 					Text(category.japaneseTitle, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 					Text("${kanji.size} kanji", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
