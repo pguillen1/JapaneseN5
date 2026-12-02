@@ -74,7 +74,7 @@ class KanjiStudyRunnerTest {
 		List(count) { index ->
 			Kanji(
 				character = "K$index",
-				category = KanjiCategory.NUMBERS,
+				category = KanjiCategory.LESSON_8,
 				meanings = listOf("meaning $index"),
 				onyomi = emptyList(),
 				kunyomi = emptyList(),
