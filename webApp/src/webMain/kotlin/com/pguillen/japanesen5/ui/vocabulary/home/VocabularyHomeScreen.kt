@@ -230,7 +230,11 @@ fun CategoryCard(
 				horizontalArrangement = Arrangement.SpaceBetween,
 				verticalAlignment = Alignment.Top,
 			) {
-				Column {
+				Column(
+					modifier = Modifier
+						.weight(1f)
+						.padding(end = 12.dp),
+				) {
 					Text(
 						text = category.title,
 						style = MaterialTheme.typography.titleLarge,
@@ -324,7 +328,11 @@ private fun VocabularyPanelHeader(
 			horizontalArrangement = Arrangement.SpaceBetween,
 			verticalAlignment = Alignment.Top,
 		) {
-			Column {
+			Column(
+				modifier = Modifier
+					.weight(1f)
+					.padding(end = 12.dp),
+			) {
 				Text(
 					text = category.title,
 					style = MaterialTheme.typography.headlineSmall,
